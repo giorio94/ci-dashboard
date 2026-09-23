@@ -44,7 +44,7 @@ func getWorkflowRuns(ctx context.Context, client *github.Client, owner, repo, br
 			return workflowRuns, err
 		}
 		for _, run := range runs.WorkflowRuns {
-			if run.GetConclusion() == "success" || run.GetConclusion() == "failure" {
+			if run.GetConclusion() != "in progress" && run.GetConclusion() != "" {
 				workflowRuns = append(workflowRuns, run)
 			}
 		}

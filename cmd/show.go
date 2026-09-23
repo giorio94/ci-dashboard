@@ -275,7 +275,7 @@ func printDetailedDashboard(ctx context.Context, client *github.Client, owner, r
 					continue
 				}
 				for _, job := range jobs {
-					if job.GetConclusion() == "failure" {
+					if job.GetConclusion() != "success" && job.GetConclusion() != "skipped" {
 						logsURL, _, err := client.Actions.GetWorkflowJobLogs(ctx, owner, repo, job.GetID(), 10)
 						mux.Lock()
 						if err == nil {
@@ -312,7 +312,7 @@ func printDetailedDashboard(ctx context.Context, client *github.Client, owner, r
 		}()
 	}
 	for _, run := range runs {
-		if run.GetConclusion() == "failure" {
+		if run.GetConclusion() != "success" {
 			tasks <- run.GetID()
 		}
 	}
