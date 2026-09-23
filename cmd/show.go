@@ -214,7 +214,6 @@ func getLink(url, text string) string {
 }
 
 func printDashboard(owner, repo, branch, workflow, event string, runs []*github.WorkflowRun) {
-	count := min(len(runs), 4)
 	bold := color.New(color.Bold).SprintFunc()
 	link := color.New(color.FgCyan, color.Underline).SprintFunc()
 	fmt.Println(bold(workflow),
@@ -225,7 +224,9 @@ func printDashboard(owner, repo, branch, workflow, event string, runs []*github.
 	}
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 1, ' ', 0)
 	fmt.Fprintln(w, "from\tto\tduration\tsuccess rate\t")
-	for ; len(runs) >= count; count *= 2 {
+	for count := 4; ; count *= 2 {
+		count = min(len(runs), count)
+
 		from := runs[count-1].GetRunStartedAt().Format(time.DateTime)
 		to := runs[0].GetRunStartedAt().Format(time.DateTime)
 		success := 0
@@ -252,6 +253,10 @@ func printDashboard(owner, repo, branch, workflow, event string, runs []*github.
 		}
 		status := fmt.Sprintf("%s %0.f%%", emoji, successRate)
 		fmt.Fprintln(w, fmt.Sprintf("%s\t%s\t%s\t%s\t%d/%d", from, to, avgDuration, statusColor(status), success, count))
+
+		if count == len(runs) {
+			break
+		}
 	}
 	w.Flush()
 
