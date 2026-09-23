@@ -327,6 +327,19 @@ func printDetailedDashboard(ctx context.Context, client *github.Client, owner, r
 	cancelledSteps := sortMapByValue(cancelledStepCount)
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 1, ' ', 0)
 	red := color.New(color.FgRed, color.Bold)
+
+	var printTitle = true
+	for _, run := range runs {
+		if run.GetConclusion() != "success" {
+			if printTitle {
+				red.Println("\nfailed runs")
+				printTitle = false
+			}
+
+			fmt.Printf("* %s\n", run.GetHTMLURL())
+		}
+	}
+
 	if len(failedJobs) > 0 {
 		red.Println("\nfailed jobs")
 		fmt.Fprintln(w, "job name\tfailure count")
