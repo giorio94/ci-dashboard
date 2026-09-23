@@ -319,6 +319,9 @@ func printDetailedDashboard(ctx context.Context, client *github.Client, owner, r
 	close(tasks)
 	wg.Wait()
 
+	delete(failedJobCount, "Merge Upload and Status / Fail job if result is failure")
+	delete(failedStepCount, "Fail job if result is failure")
+
 	failedJobs := sortMapByValue(failedJobCount)
 	failedSteps := sortMapByValue(failedStepCount)
 	cancelledSteps := sortMapByValue(cancelledStepCount)
